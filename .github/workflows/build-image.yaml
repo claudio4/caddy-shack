@@ -90,6 +90,7 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
+          platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
           outputs: type=image,oci-mediatypes=true,compression=zstd,compression-level=9,force-compression=true
           tags: |
@@ -103,5 +104,10 @@ jobs:
             org.opencontainers.image.created=${{ steps.parse_version.outputs.build_date }}
             sh.caddy.plugin.cloudflare=${{ steps.parse_version.outputs.cf_version }}
             sh.caddy.plugin.oidc=${{ steps.parse_version.outputs.oidc_version }}
+            index:org.opencontainers.image.version=${{ steps.parse_version.outputs.version }}
+            index:org.opencontainers.image.revision=${{ github.sha }}
+            index:org.opencontainers.image.created=${{ steps.parse_version.outputs.build_date }}
+            index:sh.caddy.plugin.cloudflare=${{ steps.parse_version.outputs.cf_version }}
+            index:sh.caddy.plugin.oidc=${{ steps.parse_version.outputs.oidc_version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
